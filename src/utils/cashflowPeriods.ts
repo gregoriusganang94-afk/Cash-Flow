@@ -212,3 +212,8 @@ export function formatDateID(dateStr: string): string {
   if (!y || !m || !d) return dateStr;
   return `${d} ${MONTHS_SHORT_ID[m - 1] || ''} ${y}`;
 }
+
+export function getTodayLocalDate(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+}

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDownLeft, ArrowUpRight, Check, Pencil, Plus, SlidersHorizontal, X } from 'lucide-react';
 import {
   BLUEPRINT_LIMITS,
@@ -9,7 +9,12 @@ import {
   type UserSettings,
 } from '../types/cashflow';
 import type { TransactionInput } from '../hooks/useCashFlowStore';
-import { formatIDR, getPeriodKeyForDate, getPeriodRange } from '../utils/cashflowPeriods';
+import {
+  formatIDR,
+  getPeriodKeyForDate,
+  getPeriodRange,
+  getTodayLocalDate,
+} from '../utils/cashflowPeriods';
 
 interface TransactionFormProps {
   settings: UserSettings;
@@ -30,7 +35,8 @@ export function TransactionForm({
   onSaveCycleSettings,
 }: TransactionFormProps) {
   const [type, setType] = useState<TransactionType>('income');
-  const [date, setDate] = useState('2026-11-25');
+  const [date, setDate] = useState(() => getTodayLocalDate());
+  const wasEditingRef = useRef(false);
   const [amountInput, setAmountInput] = useState('');
   const [category, setCategory] = useState<string>(INCOME_CATEGORIES[0]);
   const [customCategory, setCustomCategory] = useState('');
@@ -52,6 +58,7 @@ export function TransactionForm({
 
   useEffect(() => {
     if (editingTransaction) {
+      wasEditingRef.current = true;
       setType(editingTransaction.type);
       setDate(editingTransaction.date);
       setAmountInput(String(editingTransaction.amount));
@@ -67,6 +74,12 @@ export function TransactionForm({
       setDescription(editingTransaction.description);
       setFormError(null);
       setFormSuccess(null);
+    } else if (wasEditingRef.current) {
+      wasEditingRef.current = false;
+      setDate(getTodayLocalDate());
+      setAmountInput('');
+      setDescription('');
+      setFormError(null);
     }
   }, [editingTransaction]);
 
@@ -100,6 +113,7 @@ export function TransactionForm({
 
   const handleCancelEditing = () => {
     onCancelEdit();
+    setDate(getTodayLocalDate());
     setAmountInput('');
     setDescription('');
     setFormError(null);
@@ -147,6 +161,7 @@ export function TransactionForm({
 
       if (targetEditingId) {
         onCancelEdit();
+        setDate(getTodayLocalDate());
         setAmountInput('');
         setDescription('');
         setFormSuccess('Transaksi berhasil diperbarui di Firestore.');
@@ -155,6 +170,7 @@ export function TransactionForm({
         if (editingTransaction) {
           onCancelEdit();
         }
+        setDate(getTodayLocalDate());
         setAmountInput('');
         setDescription('');
         setFormSuccess(
