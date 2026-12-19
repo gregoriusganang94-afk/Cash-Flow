@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
+  Calculator,
   Eye,
   LayoutGrid,
   ListOrdered,
@@ -12,10 +13,11 @@ import { useSharedCashFlow } from '../hooks/useSharedCashFlow';
 import { buildPeriodHorizon, formatIDR } from '../utils/cashflowPeriods';
 import { MonthlyBarChart } from './MonthlyBarChart';
 import { OfflineIndicator } from './OfflineIndicator';
+import { SelectionCalculator } from './SelectionCalculator';
 import { SummaryTable } from './SummaryTable';
 import { TransactionLedger } from './TransactionLedger';
 
-type SharedWindow = 'ringkasan' | 'grafik' | 'transaksi';
+type SharedWindow = 'ringkasan' | 'grafik' | 'transaksi' | 'hitung';
 
 interface SharedViewProps {
   shareId: string;
@@ -86,6 +88,7 @@ export function SharedView({
     { id: 'ringkasan', label: 'Ringkasan' },
     { id: 'grafik', label: 'Grafik Bulanan' },
     { id: 'transaksi', label: 'Transaksi' },
+    { id: 'hitung', label: 'Hitung' },
   ];
 
   return (
@@ -281,6 +284,15 @@ export function SharedView({
                 onSelectPeriod={setSelectedPeriodKey}
               />
             )}
+
+            {activeWindow === 'hitung' && (
+              <SelectionCalculator
+                transactions={transactions}
+                periods={periods}
+                cutoffDay={snapshot.cutoffDay}
+                initialPeriodKey={selectedPeriodKey}
+              />
+            )}
           </>
         )}
       </main>
@@ -288,7 +300,7 @@ export function SharedView({
       {snapshot && (
         <nav
           aria-label="Navigasi menu laporan seluler"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-3 items-center"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 items-center"
         >
           <button
             type="button"
@@ -325,6 +337,18 @@ export function SharedView({
           >
             <ListOrdered className="w-4 h-4" />
             <span>Transaksi</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchWindow('hitung')}
+            className={`h-full min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] cursor-pointer transition-colors ${
+              activeWindow === 'hitung'
+                ? 'text-slate-900 dark:text-white font-semibold'
+                : 'text-slate-500 dark:text-slate-400 font-medium'
+            }`}
+          >
+            <Calculator className="w-4 h-4" />
+            <span>Hitung</span>
           </button>
         </nav>
       )}

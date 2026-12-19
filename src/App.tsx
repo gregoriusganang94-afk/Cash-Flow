@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
+  Calculator,
   LayoutGrid,
   ListOrdered,
   LogOut,
@@ -13,6 +14,7 @@ import {
 import { MonthlyBarChart } from './components/MonthlyBarChart';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { SelectionCalculator } from './components/SelectionCalculator';
 import { ShareModal } from './components/ShareModal';
 import { SharedView } from './components/SharedView';
 import { SummaryTable } from './components/SummaryTable';
@@ -23,7 +25,7 @@ import { useTheme } from './hooks/useTheme';
 import type { CashFlowTransaction } from './types/cashflow';
 import { buildPeriodHorizon, formatDateID, formatIDR } from './utils/cashflowPeriods';
 
-type ActiveWindow = 'ringkasan' | 'input' | 'grafik' | 'transaksi';
+type ActiveWindow = 'ringkasan' | 'input' | 'grafik' | 'transaksi' | 'hitung';
 
 function readShareParam(): string | null {
   const param = new URLSearchParams(window.location.search).get('share');
@@ -166,6 +168,7 @@ export default function App() {
     { id: 'input', label: 'Input' },
     { id: 'grafik', label: 'Grafik Bulanan' },
     { id: 'transaksi', label: 'Transaksi' },
+    { id: 'hitung', label: 'Hitung' },
   ];
 
   if (shareToken) {
@@ -344,6 +347,7 @@ export default function App() {
                   {activeWindow === 'input' && 'Input Pemasukan & Pengeluaran'}
                   {activeWindow === 'grafik' && 'Grafik Batang Bulanan per Siklus'}
                   {activeWindow === 'transaksi' && 'Daftar Transaksi Firestore'}
+                  {activeWindow === 'hitung' && 'Hitung Data Pilihan'}
                 </h1>
                 <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
                   <span>{user.displayName || user.email}</span>
@@ -587,17 +591,27 @@ export default function App() {
                     }}
                   />
                 )}
+
+                {/* WINDOW 5: HITUNG DATA PILIHAN */}
+                {activeWindow === 'hitung' && (
+                  <SelectionCalculator
+                    transactions={transactions}
+                    periods={periods}
+                    cutoffDay={activeSettings.cutoffDay}
+                    initialPeriodKey={selectedPeriodKey}
+                  />
+                )}
               </>
             )}
           </>
         )}
       </main>
 
-      {/* Mobile Bottom Navigation Bar (4 separate menu windows, 56px height) */}
+      {/* Mobile Bottom Navigation Bar (5 separate menu windows, 56px height) */}
       {user && (
         <nav
           aria-label="Navigasi menu seluler"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 items-center"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 h-14 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 items-center"
         >
           <button
             type="button"
@@ -646,6 +660,18 @@ export default function App() {
           >
             <ListOrdered className="w-4 h-4" />
             <span>Transaksi</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchWindow('hitung')}
+            className={`h-full min-h-[44px] flex flex-col items-center justify-center gap-0.5 text-[11px] cursor-pointer transition-colors ${
+              activeWindow === 'hitung'
+                ? 'text-slate-900 dark:text-white font-semibold'
+                : 'text-slate-500 dark:text-slate-400 font-medium'
+            }`}
+          >
+            <Calculator className="w-4 h-4" />
+            <span>Hitung</span>
           </button>
         </nav>
       )}
